@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lets see, what is today?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0b3b7a 0%, #020616 60%, #000000 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .game-container {
+      width: 90%;
+      max-width: 1000px;
+      border: 3px solid #f5d142;
+      border-radius: 16px;
+      padding: 20px 30px 30px;
+      background: radial-gradient(circle at center, #041636 0%, #020617 70%);
+      box-shadow: 0 0 25px rgba(0,0,0,0.7);
+      position: relative;
+    }
+
+    .logo-bar {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .logo-title {
+      display: inline-block;
+      padding: 8px 20px;
+      border-radius: 999px;
+      border: 2px solid #f5d142;
+      color: #f5d142;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, rgba(5,30,80,0.9), rgba(3,12,40,0.9));
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .question-box {
+      border: 2px solid #f5d142;
+      border-radius: 999px;
+      padding: 18px 22px;
+      background: radial-gradient(circle at top, #0c224d, #020617);
+      font-size: 20px;
+      text-align: center;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .option {
+      border-radius: 999px;
+      border: 2px solid #f5d142;
+      padding: 10px 18px;
+      background: linear-gradient(90deg, #071836, #050b1a);
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .option-label {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #f5d142;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+      font-weight: bold;
+      background: #041636;
+      flex-shrink: 0;
+    }
+
+    .option-text {
+      flex: 1;
+      font-size: 16px;
+    }
+
+    .option:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 10px rgba(245,209,66,0.6);
+    }
+
+    .option.correct {
+      background: linear-gradient(90deg, #0d7a2e, #0d3f24);
+      border-color: #4df58a;
+    }
+
+    .option.wrong {
+      background: linear-gradient(90deg, #7a0d0d, #3f0d0d);
+      border-color: #ff6060;
+    }
+
+    .option.disabled {
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    .bottom-bar {
+      margin-top: 15px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .status-text {
+      font-size: 14px;
+      color: #f5d142;
+    }
+
+    .right-panel {
+      border-left: 2px solid rgba(245,209,66,0.5);
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .level-ladder {
+      list-style: none;
+      font-size: 14px;
+    }
+
+    .level-step {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .level-step.current {
+      background: linear-gradient(90deg, #f5d142, #f08d1a);
+      color: #000;
+      font-weight: 900;
+    }
+
+    .summary-screen {
+      text-align: center;
+      padding: 30px 10px 10px;
+    }
+
+    .summary-title {
+      font-size: 28px;
+      margin-bottom: 16px;
+      color: #f5d142;
+    }
+
+    .summary-subtitle {
+      font-size: 22px;
+      color: #f5d142;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    .next-section {
+      margin-top: 10px;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .big-text {
+      font-size: 48px;
+      font-weight: bold;
+      color: #f5d142;
+      text-shadow: 0 0 20px rgba(245, 209, 66, 0.8);
+      margin: 20px 0;
+      letter-spacing: 3px;
+    }
+
+    .control-btn {
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 1px solid #f5d142;
+      background: linear-gradient(90deg, #071836, #050b1a);
+      color: #f5d142;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+      margin-top: 20px;
+    }
+
+    .control-btn:hover {
+      background: linear-gradient(90deg, #0c2b63, #071635);
+      transform: translateY(-1px);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+      .right-panel {
+        border-left: none;
+        border-top: 2px solid rgba(245,209,66,0.5);
+        margin-top: 18px;
+        padding-left: 0;
+        padding-top: 10px;
+      }
+      .question-box {
+        font-size: 18px;
+      }
+      .big-text {
+        font-size: 36px;
+      }
+      .summary-subtitle {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="logo-bar">
+      <div class="logo-title">Lets see, what is today?</div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen">
+      <div class="main-layout">
+        <div class="left-panel">
+          <div id="question-box" class="question-box">
+            Loading question...
+          </div>
+
+          <div class="options-grid">
+            <div class="option" data-index="0">
+              <div class="option-label">A</div>
+              <div class="option-text"></div>
+            </div>
+            <div class="option" data-index="1">
+              <div class="option-label">B</div>
+              <div class="option-text"></div>
+            </div>
+            <div class="option" data-index="2">
+              <div class="option-label">C</div>
+              <div class="option-text"></div>
+            </div>
+            <div class="option" data-index="3">
+              <div class="option-label">D</div>
+              <div class="option-text"></div>
+            </div>
+          </div>
+
+          <div class="bottom-bar">
+            <div class="status-text" id="status-text">
+              Question 1 of 6
+            </div>
+          </div>
+        </div>
+
+        <div class="right-panel">
+          <ul class="level-ladder" id="level-ladder">
+            <!-- Filled by JS -->
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ugadi Screen -->
+    <div id="ugadi-screen" class="hidden">
+      <div class="summary-screen">
+        <div class="summary-subtitle">ಯುಗಾದಿ ಹಬ್ಬದ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು!</div>
+        <div class="next-section">
+          It marks the beginning of a new year.
+        </div>
+        <button id="next-btn" class="control-btn">Next</button>
+      </div>
+    </div>
+
+    <!-- Gudi Padwa Final Screen -->
+    <div id="gudi-screen" class="hidden">
+      <div class="summary-screen">
+        <div class="next-section">
+          It is just not Ugadi today but also Gudi Padwa. 4 states are celebrating new years. So 4 years are done?  
+        </div>
+        <div class="big-text">Does that make total years to go to ZERO?</div>
+        <div class="small-signoff" style="font-size: 12px; color: #ccc; margin-top: 15px; font-style: italic;">Talk to you soon xD</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Taste-based questions for Ugadi
+    const questions = [
+      {
+        question: "Which of the following items can be called 'Sweet'?",
+        options: ["Rice", "Flour", "Jaggery", "Lentils"],
+        answer: 2
+      },
+      {
+        question: "Which of the following items can be called 'Sour'?",
+        options: ["Sugar", "Wheat", "Milk", "Unripe green mango"],
+        answer: 3
+      },
+      {
+        question: "Which of the following items can be called 'Spicy'?",
+        options: ["Rice", "Sugar", "Pepper", "Curd"],
+        answer: 2
+      },
+      {
+        question: "Which of the following items can be called 'Tangy'?",
+        options: ["Flour", "Milk", "Rice", "Tamarind"],
+        answer: 3
+      },
+      {
+        question: "Which of the following items can be called 'Bitter'?",
+        options: ["Sugar", "Salt", "Rice", "Neem flowers"],
+        answer: 3
+      },
+      {
+        question: "Which of the following items can be called 'Salty'?",
+        options: ["Jaggery", "Sugar", "Salt", "Milk"],
+        answer: 2
+      }
+    ];
+
+    // Levels 1–6
+    const levels = ["Level 6", "Level 5", "Level 4", "Level 3", "Level 2", "Level 1"];
+
+    let currentQuestionIndex = 0;
+    let gameOver = false;
+
+    const questionBox = document.getElementById("question-box");
+    const optionElements = document.querySelectorAll(".option");
+    const statusText = document.getElementById("status-text");
+    const levelLadderEl = document.getElementById("level-ladder");
+    const quizScreen = document.getElementById("quiz-screen");
+    const ugadiScreen = document.getElementById("ugadi-screen");
+    const gudiScreen = document.getElementById("gudi-screen");
+    const nextBtn = document.getElementById("next-btn");
+
+    // Initialize level ladder
+    function renderLevelLadder() {
+      levelLadderEl.innerHTML = "";
+      for (let i = 0; i < levels.length; i++) {
+        const li = document.createElement("li");
+        li.classList.add("level-step");
+        li.dataset.index = i;
+        li.innerHTML = `<span>${levels[i]}</span>`;
+        levelLadderEl.appendChild(li);
+      }
+      updateLadderHighlight();
+    }
+
+    function updateLadderHighlight() {
+      const steps = document.querySelectorAll(".level-step");
+      steps.forEach((step) => {
+        step.classList.remove("current");
+      });
+      const ladderIndex = levels.length - 1 - currentQuestionIndex;
+      if (steps[ladderIndex]) {
+        steps[ladderIndex].classList.add("current");
+      }
+    }
+
+    function loadQuestion() {
+      const q = questions[currentQuestionIndex];
+      questionBox.textContent = q.question;
+      optionElements.forEach((optEl, i) => {
+        optEl.classList.remove("correct", "wrong", "disabled");
+        optEl.style.visibility = "visible";
+        optEl.querySelector(".option-text").textContent = q.options[i];
+      });
+      statusText.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+      updateLadderHighlight();
+    }
+
+    function lockOptions() {
+      optionElements.forEach(opt => opt.classList.add("disabled"));
+    }
+
+    function unlockOptions() {
+      optionElements.forEach(opt => opt.classList.remove("disabled"));
+    }
+
+    function handleOptionClick(e) {
+      if (gameOver) return;
+      const optEl = e.currentTarget;
+      const chosenIndex = Number(optEl.dataset.index);
+      const correctIndex = questions[currentQuestionIndex].answer;
+
+      lockOptions();
+
+      if (chosenIndex === correctIndex) {
+        optEl.classList.add("correct");
+      } else {
+        optEl.classList.add("wrong");
+        optionElements[correctIndex].classList.add("correct");
+      }
+
+      setTimeout(() => {
+        if (currentQuestionIndex === questions.length - 1) {
+          endGame();
+        } else {
+          currentQuestionIndex++;
+          loadQuestion();
+          unlockOptions();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      gameOver = true;
+      quizScreen.classList.add("hidden");
+      ugadiScreen.classList.remove("hidden");
+    }
+
+    function handleNextClick() {
+      ugadiScreen.classList.add("hidden");
+      gudiScreen.classList.remove("hidden");
+    }
+
+    // Attach listeners
+    optionElements.forEach(opt => {
+      opt.addEventListener("click", handleOptionClick);
+    });
+    nextBtn.addEventListener("click", handleNextClick);
+
+    // Initialize
+    renderLevelLadder();
+    loadQuestion();
+  </script>
+</body>
+</html>
